@@ -1,5 +1,5 @@
-import React, { useEffect, useRef } from "react";
-import { FolderOpen, FilePlus, FileText, AlertCircle } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { FolderOpen, FileUp, FilePlus, FileText, AlertCircle } from "lucide-react";
 import { useEditorStore } from "./store/editorStore";
 import { isTauriRuntime, tauriApi } from "./api/tauri";
 import { Toolbar } from "./components/Toolbar";
@@ -35,6 +35,7 @@ export const App: React.FC = () => {
   } = useEditorStore();
 
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const [isDragHovering, setIsDragHovering] = useState(false);
   const activeTab = tabs.find((item) => item.id === activeTabId) ?? null;
   const locale = settings.language;
   const isDark = settings.theme !== "light";
@@ -42,6 +43,49 @@ export const App: React.FC = () => {
   useEffect(() => {
     void initApp();
   }, [initApp]);
+
+  // Open single files or folder passed via CLI / OS "Open With"
+  useEffect(() => {
+    if (!isTauriRuntime()) return;
+    void tauriApi
+      .getStartupPaths()
+      .then(async (targets) => {
+        for (const target of targets) {
+          if (target.isDir) {
+            await openWorkspace(target.path);
+          } else {
+            await openFile(target.path);
+          }
+        }
+      })
+      .catch(() => {});
+  }, [openWorkspace, openFile]);
+
+  // Support dragging and dropping single/multiple files or a folder onto the window
+  useEffect(() => {
+    if (!isTauriRuntime()) return;
+    let unlisten: (() => void) | undefined;
+    void tauriApi
+      .onDragDrop(
+        async (paths) => {
+          for (const p of paths) {
+            const dir = await tauriApi.isDir(p).catch(() => false);
+            if (dir) {
+              await openWorkspace(p);
+            } else {
+              await openFile(p);
+            }
+          }
+        },
+        setIsDragHovering,
+      )
+      .then((fn) => {
+        unlisten = fn;
+      });
+    return () => {
+      unlisten?.();
+    };
+  }, [openWorkspace, openFile]);
 
   // Apply dark mode class on root element
   useEffect(() => {
@@ -168,7 +212,7 @@ export const App: React.FC = () => {
                   {t(locale, "welcomeSubtitle")}
                 </p>
               </div>
-              <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
                 <button
                   type="button"
                   onClick={() => openWorkspace()}
@@ -176,6 +220,14 @@ export const App: React.FC = () => {
                 >
                   <FolderOpen className="w-4 h-4" />
                   {t(locale, "openFolder")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openFile()}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md bg-sky-600 hover:bg-sky-700 text-white"
+                >
+                  <FileUp className="w-4 h-4" />
+                  {t(locale, "openFile")}
                 </button>
                 <button
                   type="button"
@@ -229,6 +281,14 @@ export const App: React.FC = () => {
       </div>
 
       <StatusBar />
+
+      {isDragHovering && (
+        <div className="fixed inset-0 z-50 bg-blue-600/15 backdrop-blur-[1px] border-2 border-dashed border-blue-500 flex items-center justify-center pointer-events-none">
+          <div className="px-5 py-3 rounded-lg bg-slate-900/90 text-white text-sm font-medium shadow-xl">
+            {t(locale, "dropToOpen")}
+          </div>
+        </div>
+      )}
 
       {toast && (
         <div

@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import { getCurrentWebview } from "@tauri-apps/api/webview";
 import type {
   AppSettings,
   DirEntryInfo,
@@ -7,6 +8,7 @@ import type {
   FsChangedEvent,
   LineEnding,
   SearchMatch,
+  StartupTarget,
   TextFilePayload,
 } from "../types";
 
@@ -61,6 +63,25 @@ export const tauriApi = {
   saveSettings: (settings: AppSettings) =>
     invoke<void>("save_settings", { settings }),
 
+  getStartupPaths: () => invoke<StartupTarget[]>("get_startup_paths"),
+
+  isDir: (path: string) => invoke<boolean>("is_dir", { path }),
+
   onFsChanged: (handler: (event: FsChangedEvent) => void): Promise<UnlistenFn> =>
     listen<FsChangedEvent>("fs:changed", (e) => handler(e.payload)),
+
+  onDragDrop: (
+    onDrop: (paths: string[]) => void,
+    onHoverChange?: (hovering: boolean) => void,
+  ): Promise<UnlistenFn> =>
+    getCurrentWebview().onDragDropEvent((event) => {
+      if (event.payload.type === "over" || event.payload.type === "enter") {
+        onHoverChange?.(true);
+      } else if (event.payload.type === "drop") {
+        onHoverChange?.(false);
+        onDrop(event.payload.paths);
+      } else {
+        onHoverChange?.(false);
+      }
+    }),
 };

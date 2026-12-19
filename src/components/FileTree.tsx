@@ -316,14 +316,24 @@ export const FileTree: React.FC<FileTreeProps> = ({ searchInputRef }) => {
             <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
               {t(locale, "noWorkspaceHint")}
             </p>
-            <button
-              type="button"
-              onClick={() => openWorkspace()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-blue-600 hover:bg-blue-700 text-white"
-            >
-              <FolderOpen className="w-3.5 h-3.5" />
-              {t(locale, "openFolder")}
-            </button>
+            <div className="flex flex-col gap-2 items-center">
+              <button
+                type="button"
+                onClick={() => openWorkspace()}
+                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-blue-600 hover:bg-blue-700 text-white"
+              >
+                <FolderOpen className="w-3.5 h-3.5" />
+                {t(locale, "openFolder")}
+              </button>
+              <button
+                type="button"
+                onClick={() => openFile()}
+                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-slate-300 dark:border-slate-700 hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200"
+              >
+                <FileText className="w-3.5 h-3.5" />
+                {t(locale, "openFile")}
+              </button>
+            </div>
           </div>
         ) : query.trim() ? (
           <div className="px-1 space-y-0.5">

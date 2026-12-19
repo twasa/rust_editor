@@ -6,11 +6,14 @@ pub mod models;
 pub mod watcher;
 
 use crate::models::{
-    AppSettings, DirEntryInfo, FormatResult, LineEnding, SearchMatch, TextFilePayload,
+    AppSettings, DirEntryInfo, FormatResult, LineEnding, SearchMatch, StartupTarget,
+    TextFilePayload,
 };
 use crate::watcher::FsWatcherState;
 use std::path::Path;
 use tauri::{AppHandle, State};
+
+struct StartupState(Vec<StartupTarget>);
 
 #[tauri::command]
 fn list_dir(path: String, show_hidden: bool) -> Result<Vec<DirEntryInfo>, String> {
@@ -122,10 +125,24 @@ fn save_settings(settings: AppSettings) -> Result<(), String> {
     config::save_settings_to(&path, &settings).map_err(Into::into)
 }
 
+#[tauri::command]
+fn get_startup_paths(state: State<'_, StartupState>) -> Vec<StartupTarget> {
+    state.0.clone()
+}
+
+#[tauri::command]
+fn is_dir(path: String) -> bool {
+    fs_ops::is_dir(Path::new(&path))
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let cli_args: Vec<String> = std::env::args().skip(1).collect();
+    let startup_targets = fs_ops::resolve_startup_paths(&cli_args);
+
     tauri::Builder::default()
         .manage(FsWatcherState::default())
+        .manage(StartupState(startup_targets))
         .invoke_handler(tauri::generate_handler![
             list_dir,
             read_text_file,
@@ -143,6 +160,8 @@ pub fn run() {
             watch_workspace,
             load_settings,
             save_settings,
+            get_startup_paths,
+            is_dir,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Rust Editor");

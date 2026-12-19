@@ -1,5 +1,5 @@
 use crate::error::AppError;
-use crate::models::{DirEntryInfo, LineEnding, SearchMatch, TextFilePayload};
+use crate::models::{DirEntryInfo, LineEnding, SearchMatch, StartupTarget, TextFilePayload};
 use ignore::WalkBuilder;
 use std::fs;
 use std::path::{Component, Path, PathBuf};
@@ -328,6 +328,35 @@ pub fn read_local_asset(base_file: &Path, rel_path: &str) -> Result<String, AppE
     Ok(payload.content)
 }
 
+pub fn is_dir(path: &Path) -> bool {
+    path.is_dir()
+}
+
+pub fn resolve_startup_paths(args: &[String]) -> Vec<StartupTarget> {
+    let mut targets = Vec::new();
+    for raw in args {
+        let trimmed = raw.trim();
+        if trimmed.is_empty() || trimmed.starts_with('-') {
+            continue;
+        }
+        let path = Path::new(trimmed);
+        if !path.exists() {
+            continue;
+        }
+        let resolved = fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+        // Strip Windows extended-length prefix \\?\ for clean UI display
+        let display_path = resolved
+            .to_string_lossy()
+            .trim_start_matches(r"\\?\")
+            .to_string();
+        targets.push(StartupTarget {
+            path: display_path,
+            is_dir: resolved.is_dir(),
+        });
+    }
+    targets
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -436,5 +465,25 @@ mod tests {
             read_local_asset(&html, "../outside.css"),
             Err(AppError::PathTraversal(_))
         ));
+    }
+
+    #[test]
+    fn resolves_cli_startup_files_and_folders_while_ignoring_flags() {
+        let dir = tempdir().unwrap();
+        let file = dir.path().join("single.md");
+        fs::write(&file, "# Single").unwrap();
+
+        let args = vec![
+            "--flag".to_string(),
+            file.to_string_lossy().to_string(),
+            dir.path().to_string_lossy().to_string(),
+            dir.path().join("missing.txt").to_string_lossy().to_string(),
+        ];
+
+        let resolved = resolve_startup_paths(&args);
+        assert_eq!(resolved.len(), 2);
+        assert!(!resolved[0].is_dir);
+        assert!(resolved[0].path.ends_with("single.md"));
+        assert!(resolved[1].is_dir);
     }
 }

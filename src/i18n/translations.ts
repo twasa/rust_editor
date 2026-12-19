@@ -44,6 +44,7 @@ export const translations = {
     renamePrompt: "請輸入新名稱：",
     characters: "字元",
     lines: "行",
+    dropToOpen: "放開以開啟檔案或資料夾",
   },
   en: {
     appTitle: "Rust Editor",
@@ -88,6 +89,7 @@ export const translations = {
     renamePrompt: "Enter new name:",
     characters: "chars",
     lines: "lines",
+    dropToOpen: "Drop files or a folder to open",
   },
 } as const;
 

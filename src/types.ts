@@ -76,3 +76,8 @@ export interface FsChangedEvent {
   paths: string[];
   kind: string;
 }
+
+export interface StartupTarget {
+  path: string;
+  isDir: boolean;
+}

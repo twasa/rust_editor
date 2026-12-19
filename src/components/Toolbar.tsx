@@ -2,6 +2,7 @@ import React from "react";
 import {
   PanelLeft,
   FolderOpen,
+  FileUp,
   FilePlus,
   Save,
   Sparkles,
@@ -22,6 +23,7 @@ export const Toolbar: React.FC = () => {
     sidebarOpen,
     setSidebarOpen,
     openWorkspace,
+    openFile,
     createNewTab,
     saveActiveTab,
     formatActiveTab,
@@ -62,6 +64,16 @@ export const Toolbar: React.FC = () => {
         >
           <FolderOpen className="w-4 h-4 text-amber-500" />
           <span className="hidden sm:inline">{t(locale, "openFolder")}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => openFile()}
+          title={`${t(locale, "openFile")} (Ctrl+O)`}
+          className="flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded hover:bg-slate-200 dark:hover:bg-slate-800"
+        >
+          <FileUp className="w-4 h-4 text-sky-500" />
+          <span className="hidden sm:inline">{t(locale, "openFile")}</span>
         </button>
 
         <button

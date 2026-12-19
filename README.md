@@ -6,7 +6,7 @@ A lightweight, cross-platform UTF-8 text editor with a built-in Rust file tree a
 
 ## Key Features
 
-- **Left File Tree + Right Split Editor/Preview**: Browse local workspaces with lazy-loaded directory trees, `.gitignore`-aware quick file search (`Ctrl/Cmd+P`), live OS filesystem watching (`notify`), inline rename, and safe OS Trash deletion (`trash`).
+- **Left File Tree + Single-File Open**: Browse local workspaces with lazy-loaded directory trees, `.gitignore`-aware quick file search (`Ctrl/Cmd+P`), live OS filesystem watching (`notify`), inline rename, and safe OS Trash deletion (`trash`). You can also open standalone single files directly via the **Open File** button (`Ctrl/Cmd+O`), drag-and-drop onto the window, or CLI / OS "Open With" arguments (`rust-editor path/to/file.md`).
 - **UTF-8 Fidelity & Safe Atomic Writes**: Preserves original `LF` / `CRLF` line endings and UTF-8 BOM status, rejects binary files and invalid UTF-8 fail-fast, enforces a configurable file-size guardrail (default 10 MB), and writes atomically via sibling temp files.
 - **Multi-Format Syntax Highlighting & Live Preview**:
   - **Markdown (`.md`)**: GFM rendering with DOMPurify XSS sanitization.
