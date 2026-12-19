@@ -1,0 +1,9 @@
+#!/usr/bin/env sh
+# Prevent accidental direct pushes to main
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "ERROR: Direct push to 'main' is blocked. Please open a Pull Request from a feature branch." >&2
+    exit 1
+  fi
+done
+exit 0

@@ -1,0 +1,40 @@
+[package]
+name = "rust-editor"
+version = "0.1.0"
+description = "Lightweight cross-platform UTF-8 text editor with live preview and file tree built with Rust and Tauri 2"
+authors = ["William Wang <5100752+twasa@users.noreply.github.com>"]
+license = "MIT"
+edition = "2021"
+
+[lib]
+name = "rust_editor_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml_ng = "0.10"
+toml = "0.8"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "fs", "io-util", "time"] }
+notify = "6.1"
+trash = "5.2"
+open = "5.3"
+dirs = "5.0"
+thiserror = "2.0"
+parking_lot = "0.12"
+rfd = "0.15"
+ignore = "0.4"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true
