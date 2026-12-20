@@ -1,7 +1,8 @@
 #!/usr/bin/env sh
-# Prevent accidental direct pushes to main
+# Prevent accidental direct pushes to an existing remote main branch
+ZERO_SHA="0000000000000000000000000000000000000000"
 while read -r local_ref local_sha remote_ref remote_sha; do
-  if [ "$remote_ref" = "refs/heads/main" ]; then
+  if [ "$remote_ref" = "refs/heads/main" ] && [ "$remote_sha" != "$ZERO_SHA" ]; then
     echo "ERROR: Direct push to 'main' is blocked. Please open a Pull Request from a feature branch." >&2
     exit 1
   fi
