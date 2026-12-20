@@ -1,6 +1,6 @@
 [package]
 name = "rust-editor"
-version = "0.1.0"
+version = "0.1.1"
 description = "Lightweight cross-platform UTF-8 text editor with live preview and file tree built with Rust and Tauri 2"
 authors = ["William Wang <5100752+twasa@users.noreply.github.com>"]
 license = "MIT"
