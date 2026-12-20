@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+- Replaced application icon assets (`src-tauri/icons/`) across desktop (Windows `.ico` / Store logos, macOS `.icns`, Linux PNGs) and mobile bundles.
+
 ## [0.1.0] - 2026-12-20
 
 ### Added
